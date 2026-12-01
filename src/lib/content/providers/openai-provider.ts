@@ -1,4 +1,4 @@
-import OpenAI from "openai";
+import type OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { getTemplatesForBrand } from "@/templates/registry";
 import type { StructureContentRequest, StructuredPost } from "@/types/content";
@@ -6,20 +6,15 @@ import type { ContentProvider } from "../content-provider";
 import { structuredPostOutputSchema } from "../content-schema";
 import { buildContentRequestPrompt, CONTENT_EDITOR_PROMPT, normalizeAIOutput } from "./ai-shared";
 
-let client: OpenAI | null = null;
-
 export function getOptionalOpenAIClient(): OpenAI {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new Error("OPENAI_NOT_CONFIGURED");
-  client ??= new OpenAI({ apiKey, timeout: 45_000, maxRetries: 1 });
-  return client;
+  throw new Error("OPENAI_DISABLED_ZERO_COST_POLICY");
 }
 
 export class OpenAIContentProvider implements ContentProvider {
   readonly id = "openai" as const;
   readonly name = "OpenAI";
 
-  async isAvailable(): Promise<boolean> { return Boolean(process.env.OPENAI_API_KEY); }
+  async isAvailable(): Promise<boolean> { return false; }
 
   async structureContent(request: StructureContentRequest): Promise<StructuredPost> {
     const response = await getOptionalOpenAIClient().responses.parse({
